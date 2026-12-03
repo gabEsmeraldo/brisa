@@ -90,14 +90,28 @@ Tested with an LG Dual Inverter wall unit (`RAC_056905_WW`) on a Brazilian accou
 
 ## Build from source
 
-Requires the Xcode command line tools (Xcode 26 for Liquid Glass).
+Requirements: macOS 14+, Swift 5.10+ (Xcode command line tools; Xcode 26 for Liquid Glass). No third-party dependencies.
 
 ```bash
-make run    # build Brisa.app and open it
-make dmg    # build/Brisa-<version>.dmg
+git clone https://github.com/gabEsmeraldo/brisa.git
+cd brisa
+make app                       # universal release build -> build/Brisa.app (ad-hoc signed)
+open build/Brisa.app           # or: make run
 ```
 
-Pushing a `v*` tag builds the DMG on GitHub Actions and attaches it to a release. The README screenshots come from `Brisa --screenshot assets`, which renders the panels with sample data.
+`make dmg` also builds `build/Brisa-<version>.dmg` and needs `brew install create-dmg`. Pushing a `v*` tag runs the same on GitHub Actions and attaches the DMG to a release.
+
+### Screenshots without an LG account
+
+The README images are rendered by the app itself from sample data, no sign-in required:
+
+```bash
+build/Brisa.app/Contents/MacOS/Brisa --screenshot assets
+```
+
+## Architecture
+
+A single SwiftPM target: an AppKit `NSStatusItem` + `NSPopover` hosting SwiftUI views, one `@Observable` `ACStore` holding all state and polling, and two small HTTP clients – the official ThinQ Connect API (token) and the private v2 API (OAuth, Jet only). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the diagram, data flow, polling and auth details.
 
 ## License
 
